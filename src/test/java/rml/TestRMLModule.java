@@ -213,8 +213,8 @@ public abstract class TestRMLModule {
                 if (isNFormat) {
                     System.out.println("RDF parsing failed, falling back to line-by-line comparison: " + e.getMessage());
 
-                    String expectedData = Files.readString(Paths.get(decompressedExpectedPath));
-                    String actualData = Files.readString(Paths.get(decompressedActualPath));
+                    String expectedData = readText(Paths.get(decompressedExpectedPath));
+                    String actualData = readText(Paths.get(decompressedActualPath));
 
                     List<String> expectedLines = normalizeAndDeduplicateLines(expectedData);
                     List<String> actualLines = normalizeAndDeduplicateLines(actualData);
@@ -233,8 +233,8 @@ public abstract class TestRMLModule {
                 } else if (isJsonFormat) {
                     System.out.println("JSON parsing failed, falling back to deep JSON comparison: " + e.getMessage());
 
-                    String expectedData = Files.readString(Paths.get(decompressedExpectedPath));
-                    String actualData = Files.readString(Paths.get(decompressedActualPath));
+                    String expectedData = readText(Paths.get(decompressedExpectedPath));
+                    String actualData = readText(Paths.get(decompressedActualPath));
 
                     var expectedJson = JsonParser.parseString(expectedData);
                     var actualJson = JsonParser.parseString(actualData);
@@ -503,5 +503,13 @@ public abstract class TestRMLModule {
             normalized.add(q);
         }
         return normalized;
+    }
+
+    /** The text of an output file: UTF-16 if it starts with a byte order mark (RMLTTC0005b), else UTF-8. */
+    private static String readText(Path path) throws IOException {
+        byte[] bytes = Files.readAllBytes(path);
+        boolean utf16 = bytes.length >= 2 && ((bytes[0] == (byte) 0xFF && bytes[1] == (byte) 0xFE)
+                || (bytes[0] == (byte) 0xFE && bytes[1] == (byte) 0xFF));
+        return new String(bytes, utf16 ? java.nio.charset.StandardCharsets.UTF_16 : java.nio.charset.StandardCharsets.UTF_8);
     }
 }

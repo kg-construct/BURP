@@ -25,12 +25,7 @@ public class TestRMLIO extends TestRMLModule {
                 "RMLTTC0004c",
                 "RMLTTC0004e",
                 "RMLTTC0004f",
-                "RMLTTC0004g",
-                "RMLTTC0005b",
-                "RMLTTC0006b",
-                "RMLTTC0006c",
-                "RMLTTC0006d",
-                "RMLTTC0006e"
+                "RMLTTC0004g"
         );
     }
 }
