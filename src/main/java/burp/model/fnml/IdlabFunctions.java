@@ -11,6 +11,17 @@ import java.util.stream.Collectors;
 
 public class IdlabFunctions {
 
+    /**
+     * The value of a parameter given by its fno:Parameter IRI (idlab-fn:_str) or by
+     * its fno:predicate (idlab-fn:str): a parameter map generates the parameter
+     * (RML-FNML), and the test cases now use the parameter IRI (kg-construct/rml-fnml#85),
+     * while earlier mappings use the predicate.
+     */
+    static Object parameter(Map<String, Object> parameters, String parameterIri, String predicateIri) {
+        Object value = parameters.get(parameterIri);
+        return value != null ? value : parameters.get(predicateIri);
+    }
+
     public static String toValueString(Object obj) {
         if (obj instanceof LiteralTerm literalTerm) {
             return literalTerm.value();
@@ -36,7 +47,7 @@ public class IdlabFunctions {
 
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
-            Object strParam = parameters.get("https://w3id.org/imec/idlab/function#str");
+            Object strParam = parameter(parameters, "https://w3id.org/imec/idlab/function#_str", "https://w3id.org/imec/idlab/function#str");
             String strVal = toValueString(strParam);
             String strUpper = strVal != null ? strVal.toUpperCase(Locale.getDefault()) : null;
 
@@ -76,9 +87,9 @@ public class IdlabFunctions {
 
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
-            var val1 = parameters.get("http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParam");
+            var val1 = parameter(parameters, "http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParam", "http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParameter");
             String val1Str = toValueString(val1);
-            var val2 = parameters.get("http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParam2");
+            var val2 = parameter(parameters, "http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParam2", "http://users.ugent.be/~bjdmeest/function/grel.ttl#valueParameter2");
             String val2Str = toValueString(val2);
             boolean out = Objects.equals(val1Str, val2Str);
             Return r = new Return(out, createReturnMap("https://w3id.org/imec/idlab/function#_boolOut", out));
@@ -95,14 +106,10 @@ public class IdlabFunctions {
 
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
-            String str = toValueString(parameters.get("https://w3id.org/imec/idlab/function#str"));
-            String otherStr = toValueString(parameters.get("https://w3id.org/imec/idlab/function#otherStr"));
+            String str = toValueString(parameter(parameters, "https://w3id.org/imec/idlab/function#_str", "https://w3id.org/imec/idlab/function#str"));
+            String otherStr = toValueString(parameter(parameters, "https://w3id.org/imec/idlab/function#_otherStr", "https://w3id.org/imec/idlab/function#otherStr"));
 
-            Object delimObj = parameters.get("https://w3id.org/imec/idlab/function#delimiter");
-            if (delimObj == null) {
-                delimObj = parameters.get("https://w3id.org/imec/idlab/function#separator");
-            }
-            String delimiter = toValueString(delimObj);
+            String delimiter = toValueString(parameter(parameters, "https://w3id.org/imec/idlab/function#_delimiter", "https://w3id.org/imec/idlab/function#delimiter"));
             if (delimiter == null) {
                 delimiter = "";
             }
@@ -130,12 +137,12 @@ public class IdlabFunctions {
 
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
-            String delimiter = toValueString(parameters.get("https://w3id.org/imec/idlab/function#_delimiter"));
+            String delimiter = toValueString(parameter(parameters, "https://w3id.org/imec/idlab/function#_delimiter", "https://w3id.org/imec/idlab/function#delimiter"));
             if (delimiter == null) {
                 delimiter = "";
             }
 
-            Object raw = parameters.get("https://w3id.org/imec/idlab/function#_seq");
+            Object raw = parameter(parameters, "https://w3id.org/imec/idlab/function#_seq", "https://w3id.org/imec/idlab/function#seq");
             List<?> seq;
             if (raw instanceof RdfSeqTerm) {
                 seq = ((RdfSeqTerm) raw).getElements();
@@ -161,6 +168,9 @@ public class IdlabFunctions {
         }
     }
 
+    // FIXME: This function is missing from the actual vocabulary.
+    //  It appears in the RML-FNML spec examples under http://example.com/fns#IF,
+    //  and has always existed in BURP under https://w3id.org/imec/idlab/function#IF
     @AutoService(RMLFunction.class)
     public static class IdlabIfFunction implements RMLFunction {
         @Override
