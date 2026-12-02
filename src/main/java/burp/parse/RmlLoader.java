@@ -183,6 +183,24 @@ public class RmlLoader {
             return null;
         });
 
+        // RML-IO gives rml:compression and rml:encoding the domain rml:Target, and its test cases
+        // (kg-construct/rml-io 0cb26a2) put them on the target. In strict mode they are read on
+        // the target only; otherwise on the target, else on the logical target, as in earlier
+        // mappings.
+        reflectiveLoader.registerPostProcessor(LogicalTarget.class, (model, resource, lt, loader) -> {
+            Resource targetRes = resource.getPropertyResourceValue(RML.target);
+            Resource compression = targetRes != null ? targetRes.getPropertyResourceValue(RML.compression) : null;
+            Resource encoding = targetRes != null ? targetRes.getPropertyResourceValue(RML.encoding) : null;
+            RmlLoaderContext ctx = (RmlLoaderContext) loader.getContext();
+            ValidationMode mode = ctx != null ? ctx.validationMode() : ValidationMode.STRICT;
+            if (mode == ValidationMode.STRICT) {
+                lt.compression = compression;
+                lt.encoding = encoding;
+            } else {
+                if (compression != null) lt.compression = compression;
+                if (encoding != null) lt.encoding = encoding;
+            }
+        });
         reflectiveLoader.registerPostProcessor(LogicalView.class, (model, resource, lv, loader) -> lv.initialize());
         reflectiveLoader.registerPostProcessor(ExpressionField.class, (model, resource, ef, loader) -> {
             if (ef.fieldExpressionMap == null) {
