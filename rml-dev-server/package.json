@@ -375,7 +375,8 @@
     "vscode-extension-tester": "^8.28.1"
   },
   "overrides": {
-    "mocha": "^12.0.1"
+    "mocha": "^12.0.1",
+    "tar": "^8.1.0"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
@@ -390,7 +391,7 @@
     "posthog-js": "^1.450.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tar": "^7.5.23",
+    "tar": "^8.1.0",
     "vscode-languageclient": "^11.0.0"
   }
 }
