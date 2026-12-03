@@ -376,7 +376,9 @@
   },
   "overrides": {
     "mocha": "^12.0.1",
-    "tar": "^8.1.0"
+    "tar": "^8.1.0",
+    "minimatch": "^11.0.10",
+    "glob": "^14.0.7"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
