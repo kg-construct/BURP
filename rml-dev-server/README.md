@@ -76,12 +76,15 @@ All other settings can be browsed and configured directly in the VS Code Setting
 ## Telemetry
 
 This extension collects anonymous usage telemetry (via [PostHog](https://posthog.com/), EU-hosted at `eu.i.posthog.com`)
-to help improve stability, performance, and features.
+to help improve stability, performance, and features, and to support academic research at the University of Liège.
 
-- **What is collected**: Extension activation, feature/command usage (e.g., running mappings, opening views, hovering
-  hints/diagnostics), execution duration and triple/trace count magnitudes, and error reports. Your mapping files, data
-  sources, and generated RDF contents are **not** collected.
-- **How to opt out**: By default (`rml.telemetry.enabled`: `"unspecified"`), the extension follows VS Code's global
+**What is collected**: Extension activation, feature/command usage (e.g., running mappings, opening views, hovering
+hints/diagnostics), execution duration and triple/trace count magnitudes, and sanitized error reports. Your mapping
+files, data sources, and generated RDF contents are **not** collected. See
+[`telemetry.json`](https://github.com/kg-construct/BURP/blob/main/rml-dev-server/telemetry.json) for the full event
+schema.
+
+**How to opt out**: By default (`rml.telemetry.enabled`: `"unspecified"`), the extension follows VS Code's global
   `telemetry.telemetryLevel` setting. You can also explicitly enable or disable telemetry for this extension at any time
   using the `rml.telemetry.enabled` setting (`"enabled"` or `"disabled"`).
 
