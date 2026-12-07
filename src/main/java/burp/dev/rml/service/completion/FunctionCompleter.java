@@ -90,9 +90,6 @@ public class FunctionCompleter implements CompletionContributor {
             }
 
             String paramCompact = RmlEvaluationResultFormatter.compactIri(paramUri, ctx.prefixMap());
-            String predicateCompact = predicateUri != null
-                    ? RmlEvaluationResultFormatter.compactIri(predicateUri, ctx.prefixMap())
-                    : null;
 
             String typeDisplay = param.typeIri() != null
                     ? RmlEvaluationResultFormatter.compactIri(param.typeIri().getURI(), ctx.prefixMap())
@@ -100,7 +97,7 @@ public class FunctionCompleter implements CompletionContributor {
             String status = param.required() ? " [required]" : " [optional]";
             String exampleVal = param.name() + status;
 
-            // 1. Primary: offer parameter definition IRI (e.g. grel:valueParam, idlab-fn:_str)
+            // Offer parameter definition IRI (e.g. grel:valueParam, idlab-fn:_str)
             if (matchesPrefix(paramCompact, param.iri().getURI(), param.iri().getLocalName(), ctx.effectivePrefix())) {
                 if (seenCompletions.add(paramCompact)) {
                     CompletionItem item = new CompletionItem(paramCompact);
@@ -112,23 +109,6 @@ public class FunctionCompleter implements CompletionContributor {
                         item.setTextEdit(Either.forLeft(new TextEdit(ctx.replaceRange(), paramCompact)));
                     }
                     results.add(item);
-                }
-            }
-
-            // 2. Secondary: offer predicate IRI if distinct (e.g. grel:valueParameter or idlab-fn:str)
-            if (predicateCompact != null && !predicateCompact.equals(paramCompact)) {
-                if (matchesPrefix(predicateCompact, param.predicateIri().getURI(), param.predicateIri().getLocalName(), ctx.effectivePrefix())) {
-                    if (seenCompletions.add(predicateCompact)) {
-                        CompletionItem item = new CompletionItem(predicateCompact);
-                        item.setKind(CompletionItemKind.Property);
-                        item.setDetail("[" + typeDisplay + "] (predicate) example: " + exampleVal);
-                        item.setDocumentation(new MarkupContent(MarkupKind.MARKDOWN, "**FnO Predicate** for `" + funcResource.getLocalName() + "`\n\n**Origin Graph Pointer**:\n`" + pointer + "`"));
-                        item.setInsertText(predicateCompact);
-                        if (ctx.replaceRange() != null) {
-                            item.setTextEdit(Either.forLeft(new TextEdit(ctx.replaceRange(), predicateCompact)));
-                        }
-                        results.add(item);
-                    }
                 }
             }
         }

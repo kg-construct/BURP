@@ -223,7 +223,7 @@ public class CompleteReferenceTest {
         assertThat(completions).isNotEmpty();
 
         List<String> refs = completions.stream().map(CompletionItem::getLabel).toList();
-        assertThat(refs).contains("grel:valueParam", "grel:valueParameter");
+        assertThat(refs).contains("grel:valueParam").doesNotContain("grel:valueParameter");
         assertThat(refs).doesNotContain("id", "name", "role");
 
         var paramComp = completions.stream().filter(c -> "grel:valueParam".equals(c.getLabel())).findFirst().orElseThrow();
@@ -263,7 +263,7 @@ public class CompleteReferenceTest {
         System.out.println("Completions returned: " + completions.stream().map(CompletionItem::getLabel).toList());
         assertThat(completions).isNotEmpty();
         List<String> refs = completions.stream().map(CompletionItem::getLabel).toList();
-        assertThat(refs).containsAnyOf("idlab-fn:str", "idlab-fn:_str");
+        assertThat(refs).contains("idlab-fn:_str").doesNotContain("idlab-fn:str");
         assertThat(refs).doesNotContain("idlab-fn:otherStr", "idlab-fn:_otherStr", "idlab-fn:delimiter", "idlab-fn:_delimiter");
     }
 
