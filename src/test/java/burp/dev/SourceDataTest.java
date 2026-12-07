@@ -71,6 +71,8 @@ public class SourceDataTest {
         assertThat(result1.format()).isEqualTo("table");
         assertThat(result1.table()).isNotNull();
         assertThat(result1.table().headers()).contains("name", "item.type");
+        assertThat(result1.table().counterColumns()).contains("#", "item.#");
+        assertThat(result1.table().nonReferenceableColumns()).contains("item");
         assertThat(result1.totalItems()).isEqualTo(2);
         assertThat(result1.totalExact()).isTrue();
         assertThat(result1.hasMore()).isTrue();

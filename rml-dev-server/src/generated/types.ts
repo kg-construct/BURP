@@ -543,6 +543,8 @@ export interface TableData {
     columnTypes: { [index: string]: string };
     cellTypes: string[][];
     rows: string[][];
+    counterColumns: string[];
+    nonReferenceableColumns: string[];
 }
 
 export interface PlanNodeTopologicalSorter {

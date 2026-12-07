@@ -104,8 +104,9 @@ public class SourceDataInspector {
                 docData = new DocumentData("xml", items);
             } else {
                 LinkedHashSet<String> headerSet = new LinkedHashSet<>();
+                LinkedHashSet<String> nonReferenceableSet = new LinkedHashSet<>();
                 if (src instanceof LogicalView lv) {
-                    collectDeclaredHeaders(lv, headerSet);
+                    collectDeclaredHeaders(lv, headerSet, nonReferenceableSet);
                 }
                 for (Iteration it : allIterations) {
                     if (it instanceof LogicalIteration li) {
@@ -202,7 +203,17 @@ public class SourceDataInspector {
                 for (String header : headers) {
                     columnTypes.putIfAbsent(header, "string");
                 }
-                tableData = new TableData(headers, columnTypes, cellTypes, rows);
+                List<String> counterColumns = headers.stream()
+                        .filter(h -> "#".equals(h) || h.endsWith(".#"))
+                        .toList();
+                tableData = new TableData(
+                        headers,
+                        columnTypes,
+                        cellTypes,
+                        rows,
+                        counterColumns,
+                        new ArrayList<>(nonReferenceableSet)
+                );
             }
 
             int loadedCount = tableData != null ? tableData.rows().size() : (docData != null ? docData.items().size() : 0);
@@ -238,25 +249,30 @@ public class SourceDataInspector {
         }
     }
 
-    private void collectDeclaredHeaders(LogicalView lv, Set<String> headers) {
+    private void collectDeclaredHeaders(LogicalView lv, Set<String> headers, Set<String> nonReferenceableHeaders) {
         for (Field f : lv.fields) {
-            addFieldHeaders(f, headers);
+            addFieldHeaders(f, headers, nonReferenceableHeaders);
         }
         for (ViewJoin join : lv.joins) {
             for (Field f : join.fields) {
-                addFieldHeaders(f, headers);
+                addFieldHeaders(f, headers, nonReferenceableHeaders);
             }
         }
     }
 
-    private void addFieldHeaders(Field f, Set<String> headers) {
+    private void addFieldHeaders(Field f, Set<String> headers, Set<String> nonReferenceableHeaders) {
+        String resolvedName = null;
         if (f.fieldName != null) {
-            String name = f.getAbsoluteFieldName();
-            headers.add(name != null ? name : f.fieldName);
+            String abs = f.getAbsoluteFieldName();
+            resolvedName = abs != null ? abs : f.fieldName;
+            headers.add(resolvedName);
         }
         if (f instanceof IterableField inf) {
+            if (resolvedName != null) {
+                nonReferenceableHeaders.add(resolvedName);
+            }
             for (Field child : inf.fields) {
-                addFieldHeaders(child, headers);
+                addFieldHeaders(child, headers, nonReferenceableHeaders);
             }
         }
     }
