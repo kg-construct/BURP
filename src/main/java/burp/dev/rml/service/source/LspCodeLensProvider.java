@@ -79,7 +79,7 @@ public class LspCodeLensProvider {
             Set<String> seenPositions
     ) {
         document.descendants(FunctionExecution.class).forEach(fe -> {
-            String title = ExpressionFormatter.formatFunctionExecution(fe, prefixMap);
+            String title = ExpressionFormatter.formatFunctionExecution(fe, prefixMap, true);
             if (title.isEmpty()) {
                 return;
             }

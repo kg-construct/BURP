@@ -49,6 +49,16 @@ public class ExpressionFormatter {
 
     /// Formats a [FunctionExecution] into compact call syntax: `funcName(param = expr, ...)`.
     public static String formatFunctionExecution(FunctionExecution fe, @Nullable Map<String, String> prefixMap) {
+        return formatFunctionExecution(fe, prefixMap, false);
+    }
+
+    /// Formats a [FunctionExecution] into compact call syntax, optionally appending missing
+    /// mandatory parameters as `param = ?` and prefixing with `⚠ ` when any are absent.
+    public static String formatFunctionExecution(
+            FunctionExecution fe,
+            @Nullable Map<String, String> prefixMap,
+            boolean includeMissingRequired
+    ) {
         String fnName = "<>";
         Resource funcResource = null;
         if (fe.functionMap != null && fe.functionMap.expression != null) {
@@ -64,7 +74,6 @@ public class ExpressionFormatter {
         }
 
         List<Input> sortedInputs = sortInputsByDefinitionOrder(fe.inputs, funcResource);
-
         List<String> paramBindings = new ArrayList<>();
         for (Input in : sortedInputs) {
             String paramName = formatParameterName(in, funcResource, prefixMap);
@@ -73,7 +82,30 @@ public class ExpressionFormatter {
             paramBindings.add(paramName + " = " + formattedValue);
         }
 
-        return fnName + "(" + String.join(", ", paramBindings) + ")";
+        boolean hasMissingRequired = false;
+        if (includeMissingRequired && funcResource != null) {
+            List<FnmlParameter> declaredParams = FnmlOntologyRegistry.getParameters(funcResource);
+            for (FnmlParameter declared : declaredParams) {
+                if (declared.required() && !isParameterBound(declared, fe.inputs)) {
+                    paramBindings.add(declared.name() + " = ?");
+                    hasMissingRequired = true;
+                }
+            }
+        }
+
+        String call = fnName + "(" + String.join(", ", paramBindings) + ")";
+        return hasMissingRequired ? "⚠ " + call : call;
+    }
+
+    private static boolean isParameterBound(FnmlParameter declared, List<Input> inputs) {
+        for (Input in : inputs) {
+            if (in.parameterMap != null && in.parameterMap.expression instanceof RDFNodeConstant c && c.constant instanceof IRITerm iri) {
+                if (declared.matches(ResourceFactory.createResource(iri.uri()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static List<Input> sortInputsByDefinitionOrder(List<Input> inputs, @Nullable Resource funcResource) {
