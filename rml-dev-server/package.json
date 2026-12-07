@@ -3,9 +3,15 @@
   "displayName": "RML: RDF Mapping Language",
   "icon": "assets/rml-128.png",
   "description": "A RDF Mapping Language (RML) Development Server with the BURP RML Processor",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "serverVersion": "0.1.4",
   "publisher": "uliege-dre",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "RML Dev Server runs a local BURP Java language server and reads referenced data files, which requires a trusted workspace."
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/kg-construct/BURP"
