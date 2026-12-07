@@ -256,6 +256,7 @@ export const ExecutionApp: React.FC<ExecutionAppProps> = ({ isRdfVisualizer = fa
                             selectedGraphId={selectedGraphId}
                             onSelectGraph={handleGraphChange}
                             defaultHullMode={defaultHullMode as any}
+                            showIterationLayout={!isRdfVisualizer}
                         />
                     )}
                 </div>

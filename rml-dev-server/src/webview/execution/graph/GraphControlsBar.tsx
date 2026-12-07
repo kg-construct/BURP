@@ -6,6 +6,7 @@ import { GraphNode } from './graphModel';
 export interface GraphControlsBarProps {
     layoutMode: 'list' | 'organic';
     setLayoutMode: (mode: 'list' | 'organic') => void;
+    showIterationLayout?: boolean;
     targetOptions?: PartitionOption[];
     selectedTargetId?: string;
     onSelectTarget?: (targetId: string) => void;
@@ -26,6 +27,7 @@ export interface GraphControlsBarProps {
 export const GraphControlsBar: React.FC<GraphControlsBarProps> = ({
     layoutMode,
     setLayoutMode,
+    showIterationLayout = true,
     targetOptions,
     selectedTargetId,
     onSelectTarget,
@@ -46,22 +48,24 @@ export const GraphControlsBar: React.FC<GraphControlsBarProps> = ({
         <div className="bk-graph-controls-bar">
             <div className="bk-graph-controls-left">
                 {/* Layout Selector */}
-                <div className="bk-segmented-switch">
-                    <button
-                        type="button"
-                        className={`bk-segmented-btn ${layoutMode === 'list' ? 'active' : ''}`}
-                        onClick={() => setLayoutMode('list')}
-                    >
-                        ☷ Iteration
-                    </button>
-                    <button
-                        type="button"
-                        className={`bk-segmented-btn ${layoutMode === 'organic' ? 'active' : ''}`}
-                        onClick={() => setLayoutMode('organic')}
-                    >
-                        ፨ Organic
-                    </button>
-                </div>
+                {showIterationLayout && (
+                    <div className="bk-segmented-switch">
+                        <button
+                            type="button"
+                            className={`bk-segmented-btn ${layoutMode === 'list' ? 'active' : ''}`}
+                            onClick={() => setLayoutMode('list')}
+                        >
+                            ☷ Iteration
+                        </button>
+                        <button
+                            type="button"
+                            className={`bk-segmented-btn ${layoutMode === 'organic' ? 'active' : ''}`}
+                            onClick={() => setLayoutMode('organic')}
+                        >
+                            ፨ Organic
+                        </button>
+                    </div>
+                )}
 
                 {/* Partition Selectors (Target & Graph) */}
                 {targetOptions && targetOptions.length > 1 && onSelectTarget && (
