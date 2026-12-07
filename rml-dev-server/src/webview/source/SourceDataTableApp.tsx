@@ -254,15 +254,12 @@ export const AbstractLogicalSourceApp: React.FC = () => {
                         const cType = cellTypes[rowIdx]?.[colIdx] || previewData.table?.columnTypes?.[header] || 'string';
 
                         if (val === null || val === undefined) {
-                            return <span className="bk-cell-val bk-cell-null" style={isNonRef ? {opacity: 0.65} : undefined}>null</span>;
+                            return <span className="bk-cell-val bk-cell-null">null</span>;
                         }
                         return (
                             <span
                                 className={getCellClass(cType)}
-                                style={isNonRef ? {opacity: 0.65} : undefined}
-                                title={isNonRef
-                                    ? `Type: ${cType} (non-referenceable iterable field)`
-                                    : `Type: ${cType}`}
+                                title={`Type: ${cType}`}
                             >
                                 {val}
                             </span>

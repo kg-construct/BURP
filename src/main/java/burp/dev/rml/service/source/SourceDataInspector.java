@@ -2,6 +2,7 @@ package burp.dev.rml.service.source;
 
 import burp.dev.rml.service.MappingWorkspace;
 import burp.dev.rml.service.eval.EvaluationContexts;
+import burp.dev.rml.service.plan.PlanNodeDescriptor;
 import burp.ls.CSVIteration;
 import burp.ls.JSONSourceRFC;
 import burp.ls.XMLSource;
@@ -16,6 +17,7 @@ import kotlinx.serialization.json.JsonElement;
 import kotlinx.serialization.json.JsonElementKt;
 import kotlinx.serialization.json.JsonPrimitive;
 import org.apache.jena.rdf.model.RDFNode;
+import org.eclipse.lsp4j.Range;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -103,18 +105,27 @@ public class SourceDataInspector {
                 }
                 docData = new DocumentData("xml", items);
             } else {
+                LinkedHashSet<String> runtimeKeys = new LinkedHashSet<>();
+                for (Iteration it : allIterations) {
+                    if (it instanceof LogicalIteration li) {
+                        runtimeKeys.addAll(li.map.keySet());
+                    } else if (it instanceof CSVIteration ci) {
+                        runtimeKeys.addAll(ci.map.keySet());
+                    }
+                }
                 LinkedHashSet<String> headerSet = new LinkedHashSet<>();
                 LinkedHashSet<String> nonReferenceableSet = new LinkedHashSet<>();
                 if (src instanceof LogicalView lv) {
-                    collectDeclaredHeaders(lv, headerSet, nonReferenceableSet);
-                }
-                for (Iteration it : allIterations) {
-                    if (it instanceof LogicalIteration li) {
-                        headerSet.addAll(li.map.keySet());
-                    } else if (it instanceof CSVIteration ci) {
-                        headerSet.addAll(ci.map.keySet());
+                    if (runtimeKeys.contains("<it>")) {
+                        headerSet.add("<it>");
+                        nonReferenceableSet.add("<it>");
                     }
+                    if (runtimeKeys.contains("#")) {
+                        headerSet.add("#");
+                    }
+                    collectDeclaredHeaders(lv, runtimeKeys, headerSet, nonReferenceableSet);
                 }
+                headerSet.addAll(runtimeKeys);
                 List<String> headers = new ArrayList<>(headerSet);
 
                 List<List<@Nullable String>> rows = new ArrayList<>();
@@ -249,32 +260,66 @@ public class SourceDataInspector {
         }
     }
 
-    private void collectDeclaredHeaders(LogicalView lv, Set<String> headers, Set<String> nonReferenceableHeaders) {
-        for (Field f : lv.fields) {
-            addFieldHeaders(f, headers, nonReferenceableHeaders);
+    private void collectDeclaredHeaders(
+            LogicalView lv,
+            Set<String> runtimeKeys,
+            Set<String> headers,
+            Set<String> nonReferenceableHeaders
+    ) {
+        for (Field f : sortByDefinitionOrder(lv.fields)) {
+            addFieldHeaders(f, runtimeKeys, headers, nonReferenceableHeaders);
         }
-        for (ViewJoin join : lv.joins) {
-            for (Field f : join.fields) {
-                addFieldHeaders(f, headers, nonReferenceableHeaders);
+        for (ViewJoin join : sortByDefinitionOrder(lv.joins)) {
+            for (Field f : sortByDefinitionOrder(join.fields)) {
+                addFieldHeaders(f, runtimeKeys, headers, nonReferenceableHeaders);
             }
         }
     }
 
-    private void addFieldHeaders(Field f, Set<String> headers, Set<String> nonReferenceableHeaders) {
+    private void addFieldHeaders(
+            Field f,
+            Set<String> runtimeKeys,
+            Set<String> headers,
+            Set<String> nonReferenceableHeaders
+    ) {
         String resolvedName = null;
         if (f.fieldName != null) {
             String abs = f.getAbsoluteFieldName();
             resolvedName = abs != null ? abs : f.fieldName;
             headers.add(resolvedName);
+            String counterKey = resolvedName + ".#";
+            if (runtimeKeys.contains(counterKey)) {
+                headers.add(counterKey);
+            }
         }
         if (f instanceof IterableField inf) {
             if (resolvedName != null) {
                 nonReferenceableHeaders.add(resolvedName);
             }
-            for (Field child : inf.fields) {
-                addFieldHeaders(child, headers, nonReferenceableHeaders);
+            for (Field child : sortByDefinitionOrder(inf.fields)) {
+                addFieldHeaders(child, runtimeKeys, headers, nonReferenceableHeaders);
             }
         }
+    }
+
+    private static <T extends PlanNode> List<T> sortByDefinitionOrder(List<T> nodes) {
+        if (nodes.size() <= 1) {
+            return nodes;
+        }
+        List<T> sorted = new ArrayList<>(nodes);
+        sorted.sort(Comparator.comparingInt(SourceDataInspector::definitionLine)
+                .thenComparingInt(SourceDataInspector::definitionChar));
+        return sorted;
+    }
+
+    private static int definitionLine(PlanNode node) {
+        Range r = PlanNodeDescriptor.getFirstRangeForNode(node);
+        return (r != null && r.getStart() != null) ? r.getStart().getLine() : Integer.MAX_VALUE;
+    }
+
+    private static int definitionChar(PlanNode node) {
+        Range r = PlanNodeDescriptor.getFirstRangeForNode(node);
+        return (r != null && r.getStart() != null) ? r.getStart().getCharacter() : Integer.MAX_VALUE;
     }
 
     private List<Object> extractValuesSafe(AbstractLogicalSource src, Iteration li, String header) {
