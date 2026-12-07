@@ -51,15 +51,13 @@ export const GraphControlsBar: React.FC<GraphControlsBarProps> = ({
                         type="button"
                         className={`bk-segmented-btn ${layoutMode === 'list' ? 'active' : ''}`}
                         onClick={() => setLayoutMode('list')}
-                        title="List of Organic (Per Iteration / Subject)"
                     >
-                        ☷ List
+                        ☷ Iteration
                     </button>
                     <button
                         type="button"
                         className={`bk-segmented-btn ${layoutMode === 'organic' ? 'active' : ''}`}
                         onClick={() => setLayoutMode('organic')}
-                        title="Free Organic Cluster"
                     >
                         ፨ Organic
                     </button>
