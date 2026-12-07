@@ -112,7 +112,7 @@ export const EvaluatorApp: React.FC = () => {
 
     const firstResult = results && results.length > 0 ? results[0] : undefined;
     const evalMode = firstResult?.evaluationMode;
-    const isIndependent = evalMode === 'INDEPENDENT_EVALUATION';
+    const isIndependent = evalMode === 'INDEPENDENT';
 
     return (
         <div className="bk-app-container">

@@ -242,15 +242,15 @@
         "rml.inlineHints.evaluationMode": {
           "type": "string",
           "enum": [
-            "trace",
-            "independentEvaluation"
+            "coherent",
+            "independent"
           ],
           "enumDescriptions": [
-            "Evaluate iterations that produce the first coherent joined result across mappings (trace-like).",
-            "Evaluate each node independently on the first iteration of its own TriplesMap."
+            "Coherent (Recommended): Keep inline previews synchronized across joined TriplesMaps by following join conditions from the active cursor.",
+            "Independent: Evaluate each TriplesMap on its own first iteration without synchronizing joins."
           ],
-          "default": "trace",
-          "description": "Evaluation mode for inline hints: 'trace' resolves coherent iterations across joined mappings; 'independentEvaluation' evaluates each node independently."
+          "default": "coherent",
+          "description": "Evaluation mode for inline hints: 'coherent' synchronizes iterations across joined TriplesMaps; 'independent' evaluates each TriplesMap independently on its first iteration."
         },
         "rml.inlineHints.joinIndexLimit": {
           "type": [

@@ -9,7 +9,7 @@ export interface RmlConfiguration {
     autoStart: boolean;
     baseIRI: string;
     inlineHintsEnableEvaluation: boolean;
-    inlineHintsEvaluationMode: 'trace' | 'independentEvaluation';
+    inlineHintsEvaluationMode: 'coherent' | 'independent';
     inlineHintsJoinIndexLimit: number | null;
     graphBackgroundMethod: string;
     nodeBackground: boolean;
@@ -30,7 +30,7 @@ export function getConfiguration(): RmlConfiguration {
         autoStart: config.get<boolean>('server.autoStart', true),
         baseIRI: config.get<string>('baseIRI', 'http://example.org/'),
         inlineHintsEnableEvaluation: config.get<boolean>('inlineHints.enableEvaluation', true),
-        inlineHintsEvaluationMode: config.get<'trace' | 'independentEvaluation'>('inlineHints.evaluationMode', 'trace'),
+        inlineHintsEvaluationMode: normalizeEvaluationMode(config.get<string>('inlineHints.evaluationMode', 'coherent')),
         inlineHintsJoinIndexLimit: config.get<number | null>('inlineHints.joinIndexLimit', 1000),
         graphBackgroundMethod: config.get<string>('graph.backgroundMethod', 'smoothHull'),
         nodeBackground: config.get<boolean>('nodeBackground', false),
@@ -39,4 +39,12 @@ export function getConfiguration(): RmlConfiguration {
         iterationSampleLimit: config.get<number | null>('iterationSampleLimit', 20),
         ontologies: config.get<string[]>('ontologies', [])
     };
+}
+
+// TODO(0.0.6): remove legacy evaluationMode alias normalization
+function normalizeEvaluationMode(raw: string): 'coherent' | 'independent' {
+    if (raw === 'independent' || raw === 'independentEvaluation') {
+        return 'independent';
+    }
+    return 'coherent';
 }

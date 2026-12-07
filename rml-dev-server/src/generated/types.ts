@@ -1346,7 +1346,7 @@ export interface CanonicalJoinKey {
 export interface TypeDescriptor {
 }
 
-export type InlineHintsEvaluationMode = "INDEPENDENT_EVALUATION" | "TRACE";
+export type InlineHintsEvaluationMode = "INDEPENDENT" | "COHERENT";
 
 export type ErrorKind = "CONNECTION_ERROR" | "QUERY_ERROR";
 

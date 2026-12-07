@@ -49,7 +49,7 @@ public class MappingWorkspace implements WorkspaceService {
     private Path currentWorkingDirectory = Path.of("");
     private RmlSettings rmlSettings = new RmlSettings(
             null,
-            new InlineHintsSettings(true, InlineHintsEvaluationMode.TRACE, null),
+            new InlineHintsSettings(true, InlineHintsEvaluationMode.COHERENT, null),
             null,
             null
     );
@@ -135,7 +135,7 @@ public class MappingWorkspace implements WorkspaceService {
         InlineHintsSettings current = rmlSettings.inlineHints();
         InlineHintsSettings updated = new InlineHintsSettings(
                 inlineHintsEvaluationEnabled,
-                current != null ? current.evaluationMode() : InlineHintsEvaluationMode.TRACE,
+                current != null ? current.evaluationMode() : InlineHintsEvaluationMode.COHERENT,
                 current != null ? current.joinIndexLimit() : null
         );
         this.rmlSettings = new RmlSettings(rmlSettings.baseIRI(), updated, rmlSettings.iterationSampleLimit(), rmlSettings.ontologies());
@@ -144,7 +144,7 @@ public class MappingWorkspace implements WorkspaceService {
     public InlineHintsEvaluationMode getInlineHintsEvaluationMode() {
         return (rmlSettings.inlineHints() != null && rmlSettings.inlineHints().evaluationMode() != null)
                 ? rmlSettings.inlineHints().evaluationMode()
-                : InlineHintsEvaluationMode.TRACE;
+                : InlineHintsEvaluationMode.COHERENT;
     }
 
     public void setInlineHintsEvaluationMode(InlineHintsEvaluationMode inlineHintsEvaluationMode) {
@@ -165,7 +165,7 @@ public class MappingWorkspace implements WorkspaceService {
         InlineHintsSettings current = rmlSettings.inlineHints();
         InlineHintsSettings updated = new InlineHintsSettings(
                 current != null ? current.enableEvaluation() : true,
-                current != null ? current.evaluationMode() : InlineHintsEvaluationMode.TRACE,
+                current != null ? current.evaluationMode() : InlineHintsEvaluationMode.COHERENT,
                 joinIndexLimit
         );
         this.rmlSettings = new RmlSettings(rmlSettings.baseIRI(), updated, rmlSettings.iterationSampleLimit(), rmlSettings.ontologies());
@@ -275,7 +275,7 @@ public class MappingWorkspace implements WorkspaceService {
                 if (incomingHints != null) {
                     newHints = new InlineHintsSettings(
                             incomingHints.enableEvaluation != null ? incomingHints.enableEvaluation : (currentHints != null ? currentHints.enableEvaluation() : true),
-                            incomingHints.evaluationMode != null ? incomingHints.evaluationMode : (currentHints != null ? currentHints.evaluationMode() : InlineHintsEvaluationMode.TRACE),
+                            incomingHints.evaluationMode != null ? incomingHints.evaluationMode : (currentHints != null ? currentHints.evaluationMode() : InlineHintsEvaluationMode.COHERENT),
                             incomingHints.joinIndexLimit != null ? incomingHints.joinIndexLimit : (currentHints != null ? currentHints.joinIndexLimit() : null)
                     );
                 } else {

@@ -92,7 +92,7 @@ public final class CoherentIterationResolver {
         }
 
         // 2. Independent evaluation mode: each TriplesMap independently takes its iteration
-        if (mode == InlineHintsEvaluationMode.INDEPENDENT_EVALUATION) {
+        if (mode == InlineHintsEvaluationMode.INDEPENDENT) {
             for (TriplesMap tm : mappingDocument.triplesMaps) {
                 assignDirectIteration(tm, effectiveDataContext, evaluator, assigned);
             }
