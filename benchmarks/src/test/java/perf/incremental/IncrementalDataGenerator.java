@@ -98,4 +98,35 @@ public class IncrementalDataGenerator {
             }
         }
     }
+
+    public static void generateJoinConditionChangeData(Path targetDir, int numStudents) throws IOException {
+        Files.createDirectories(targetDir);
+
+        int numSports = Math.max(10, numStudents / 10);
+
+        // sports.json
+        Path sportsFile = targetDir.resolve("sports.json");
+        try (BufferedWriter writer = Files.newBufferedWriter(sportsFile, CREATE, TRUNCATE_EXISTING, WRITE)) {
+            writer.write("{\n  \"sports\": [\n");
+            for (int i = 1; i <= numSports; i++) {
+                String sportName = SPORTS[(i - 1) % SPORTS.length] + " " + i;
+                writer.write(String.format("    { \"ID\": \"%d\", \"AltID\": \"%d\", \"Name\": \"%s\" }%s%n",
+                        i, i, sportName, (i == numSports ? "" : ",")));
+            }
+            writer.write("  ]\n}\n");
+        }
+
+        // students.json
+        Path studentsFile = targetDir.resolve("students.json");
+        try (BufferedWriter writer = Files.newBufferedWriter(studentsFile, CREATE, TRUNCATE_EXISTING, WRITE)) {
+            writer.write("{\n  \"students\": [\n");
+            for (int i = 1; i <= numStudents; i++) {
+                int sportId = (i % numSports) + 1;
+                int altSportId = ((i + 1) % numSports) + 1;
+                writer.write(String.format("    { \"ID\": \"%d\", \"Name\": \"Student %d\", \"SportID\": \"%d\", \"AltSportID\": \"%d\" }%s%n",
+                        i, i, sportId, altSportId, (i == numStudents ? "" : ",")));
+            }
+            writer.write("  ]\n}\n");
+        }
+    }
 }

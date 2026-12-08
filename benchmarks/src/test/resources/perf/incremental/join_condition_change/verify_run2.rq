@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/>
+
+ASK {
+  <http://example.com/student/1> ex:practises <http://example.com/sport/3> .
+}
