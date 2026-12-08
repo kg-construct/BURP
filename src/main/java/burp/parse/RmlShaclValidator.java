@@ -30,18 +30,27 @@ public class RmlShaclValidator {
             "http://w3id.org/rml/shapes/RMLTermMapShape", RER.IncorrectTermType
     );
 
+    private static final Model SHAPES_MODEL = loadShapesModel();
+
+    private static Model loadShapesModel() {
+        Model model = ModelFactory.createDefaultModel();
+        try (InputStream combinedStream = RmlShaclValidator.class.getResourceAsStream("/shapes/core+cc+fnml+io+io-registry+lv.ttl")) {
+            if (combinedStream != null) {
+                model.read(combinedStream, "urn:dummy", "TURTLE");
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to load combined RML SHACL shapes", e);
+        }
+        return model;
+    }
+
     public static boolean validate(Model mapping, @Nullable RmlExecutionReport report) {
         return validate(mapping, report, null);
     }
 
     public static boolean validate(Model mapping, @Nullable RmlExecutionReport report, @Nullable Path mappingPath) {
         try {
-            Model shapesModel = ModelFactory.createDefaultModel();
-            try (InputStream combinedStream = RmlShaclValidator.class.getResourceAsStream("/shapes/core+cc+fnml+io+io-registry+lv.ttl")) {
-                if (combinedStream != null) {
-                    shapesModel.read(combinedStream, "urn:dummy", "TURTLE");
-                }
-            }
+            Model shapesModel = SHAPES_MODEL;
 
             ValidationEngineConfiguration configuration = new ValidationEngineConfiguration().setReportDetails(true);
             ValidationEngine engine = ValidationUtil.createValidationEngine(mapping, shapesModel, configuration);
