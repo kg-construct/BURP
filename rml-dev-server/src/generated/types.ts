@@ -543,6 +543,8 @@ export interface TableData {
     columnTypes: { [index: string]: string };
     cellTypes: string[][];
     rows: string[][];
+    counterColumns: string[];
+    nonReferenceableColumns: string[];
 }
 
 export interface PlanNodeTopologicalSorter {
@@ -1346,7 +1348,7 @@ export interface CanonicalJoinKey {
 export interface TypeDescriptor {
 }
 
-export type InlineHintsEvaluationMode = "INDEPENDENT_EVALUATION" | "TRACE";
+export type InlineHintsEvaluationMode = "INDEPENDENT" | "COHERENT";
 
 export type ErrorKind = "CONNECTION_ERROR" | "QUERY_ERROR";
 

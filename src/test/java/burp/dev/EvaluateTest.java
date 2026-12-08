@@ -91,7 +91,7 @@ public class EvaluateTest {
         EvaluateResult first = results.getFirst();
         assertThat(first.targetNodeType()).isEqualTo("TriplesMap");
         assertThat(first.targetParentTriplesMap()).contains("PersonMapping");
-        assertThat(first.evaluationMode()).isEqualTo(burp.dev.rml.service.hint.InlineHintsEvaluationMode.TRACE);
+        assertThat(first.evaluationMode()).isEqualTo(burp.dev.rml.service.hint.InlineHintsEvaluationMode.COHERENT);
     }
 
     @Test

@@ -1,17 +1,19 @@
-# BURP-Error: A Basic and Unassuming RML Processor with RML Execution Report
+# BURP: Basic and Unassuming RML Processor
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19455346.svg)](https://doi.org/10.5281/zenodo.19455346)
+BURP (Basic and Unassuming RML Processor) is a Java implementation of the
+[RML specification](http://w3id.org/rml/portal), written from scratch to verify the
+specifications, their feasibility, and coverage of their test cases.
 
-BURP (Basic and Unassuming RML Processor) is a reference implementation for the
-new [RML specification](http://w3id.org/rml/portal) which has been written from scratch to have no influence from prior
-implementations of RML.
-BURP was created to serve as a reference RML implementation for the Knowledge Graph Construction community and to verify
-the RML specifications, their feasibility, and coverage of their test cases.
+This repository brings together three components:
 
-BURP-Error is a fork of BURP that adds error handling to the RML processor, according to
-the [RML Execution Report](https://w3id.org/dre/rer). The project is a proof of concept, no maintenance guaranteed, but
-if you have any questions or issues, feel free to
-[open an issue on GitHub](https://github.com/kg-construct/BURP/issues/new).
+- **BURP**: the core RML processor, available as a CLI and Java library.
+- **RML Execution Report (RER) support**: structured error reporting and execution
+  diagnostics based on [RER](https://w3id.org/dre/rer), migrated back into Java from the
+  Kotlin prototype [BURP-Errors](https://github.com/jduchateau/BURP-Errors). *(Note: if you are looking for teh
+  implementation in kotlin of ESWC 2026 RER
+  paper, see [jduchateau/BURP-Errors](https://github.com/jduchateau/BURP-Errors).)*
+- **RML Dev Server**: an LSP server and [VS Code extension](./rml-dev-server/README.md)
+  for interactive RML authoring, live evaluation, validation, and visualization.
 
 > [!WARNING]
 > Compliance to the specifications and correctness of the result are the main goals of BURP, not performance.
@@ -27,7 +29,6 @@ if you have any questions or issues, feel free to
 | [RML-FNML](https://w3id.org/rml/fnml/spec)           | ✅️ 20 / 0 / 20                  | 
 | [RML-Star](https://w3id.org/rml/star/spec)           | ❌ Not implemented               | 
 | [RML-LV](https://w3id.org/rml/lv/spec)               | ✅️ 41 / 0 / 41                  |
-| [RER](https://w3id.org/dre/rer)                      | 🪅 Demo implementation          |
 
 \* We consider 17 test cases in RML-IO to have issues. 
 
@@ -45,18 +46,6 @@ BURP natively supports the following input sources:
 - DCAT Distribution / CSVW Table — remote files via DCAT `downloadURL` or CSVW `url`
 
 Extensible architecture: custom sources, reference formulations, and functions can be plugged in programmatically.
-
-## About the RML Execution Report
-
-The RML Execution Report (RER) is a taxonomy for describing the execution of an RML mapping, defined at [https://w3id.org/dre/rer](https://w3id.org/dre/rer).
-
-BURP-Error can output the execution report using the `rer` vocabulary.
-In addition, if your mapping is in Turtle format, BURP-Error will also output the execution report in a textual format
-with code snippets of your mappings instead of RDF 1.2 statement pointers ([ptr](https://w3id.org/dre/ptr)).
-
-> [!NOTE]
-> To locate the precise Turtle token coordinates, we use a custom Turtle parser (in `turtleprov`) that admittedly passes
-only 39/103 (37%) of RDF 1.2 test cases and 217/313 (69%) of RDF 1.1 test cases.
 
 ## Using the BURP CLI
 
@@ -110,7 +99,22 @@ Features while editing RML mappings in Turtle:
 - Preview source iterations in a table (for tabular data) or tree view (for hierarchical sources)
 - View execution traces
 
-Telemetry is collected to improve extension features and diagnostics.
+Telemetry is collected in the VS Code extension to improve features and diagnostics (the BURP CLI and library do not
+collect telemetry). See the [Privacy & Telemetry Notice](./rml-dev-server/PRIVACY.md) for details and opt-out
+instructions.
+
+## RML Execution Report (RER)
+
+The RML Execution Report (RER) is a taxonomy for describing the execution of an RML mapping, defined
+at [https://w3id.org/dre/rer](https://w3id.org/dre/rer).
+
+BURP can output the execution report using the `rer` vocabulary.
+In addition, if your mapping is in Turtle format, BURP will also output the execution report in a textual format
+with code snippets of your mappings instead of RDF 1.2 statement pointers ([ptr](https://w3id.org/dre/ptr)).
+
+> [!NOTE]
+> To locate the precise Turtle token coordinates, we use a custom Turtle parser (in `turtleprov`) that admittedly passes
+only 39/103 (37%) of RDF 1.2 test cases and 217/313 (69%) of RDF 1.1 test cases.
 
 ## Building BURP
 
@@ -131,24 +135,6 @@ mvn package -Pdeploy -DskipTests
 
 ## Citation
 
-If you use BURP-Error, please cite our paper:
-
-```
-@inproceedings{duchateau2026rml-execution-report,
-  author       = {Jakub Duchateau and Dylan {Van Assche} and Christophe Debruyne},
-  editor       = {},
-  title        = {Beyond Exit Code 1: A Vocabulary for Execution Report of RML Processors (RER)},
-  booktitle    = {Proceedings of the 7th International Workshop on Knowledge Graph Construction
-                  co-located with 23rd Extended Semantic Web Conference ({ESWC} 2026),
-                  Dubrovnik, Croatia, May 10, 2026},
-  series       = {{CEUR} Workshop Proceedings},
-  volume       = {X},
-  publisher    = {CEUR-WS.org},
-  year         = {2026},
-  url          = {https://ceur-ws.org/Vol-X/paperX.pdf}
-}
-```
-
 If you use BURP, please cite our paper:
 
 ```
@@ -166,6 +152,24 @@ If you use BURP, please cite our paper:
   publisher    = {CEUR-WS.org},
   year         = {2024},
   url          = {https://ceur-ws.org/Vol-3718/paper4.pdf}
+}
+```
+
+If you use BURP's RML Execution Report (RER) support, please cite our paper:
+
+```
+@inproceedings{duchateau2026rml-execution-report,
+  author       = {Jakub Duchateau and Dylan {Van Assche} and Christophe Debruyne},
+  editor       = {},
+  title        = {Beyond Exit Code 1: A Vocabulary for Execution Report of RML Processors (RER)},
+  booktitle    = {Proceedings of the 7th International Workshop on Knowledge Graph Construction
+                  co-located with 23rd Extended Semantic Web Conference ({ESWC} 2026),
+                  Dubrovnik, Croatia, May 10, 2026},
+  series       = {{CEUR} Workshop Proceedings},
+  volume       = {X},
+  publisher    = {CEUR-WS.org},
+  year         = {2026},
+  url          = {https://ceur-ws.org/Vol-X/paperX.pdf}
 }
 ```
 

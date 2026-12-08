@@ -32,6 +32,7 @@ export const AbstractLogicalSourceApp: React.FC = () => {
     const [jumpIndex, setJumpIndex] = useState<string>('');
     const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
     const [pendingJumpIndex, setPendingJumpIndex] = useState<number | null>(null);
+    const [hideCounters, setHideCounters] = useState<boolean>(false);
 
     useEffect(() => {
         const handler = (event: MessageEvent<SourceToWebviewMessage>) => {
@@ -220,14 +221,30 @@ export const AbstractLogicalSourceApp: React.FC = () => {
             })
         ];
 
+        const counterSet = new Set(previewData.table.counterColumns || []);
+        const nonRefSet = new Set(previewData.table.nonReferenceableColumns || []);
+
         previewData.table.headers.forEach((header, colIdx) => {
+            if (hideCounters && counterSet.has(header)) {
+                return;
+            }
+            const isNonRef = nonRefSet.has(header);
             cols.push(
                 helper.accessor((row) => row.__data[colIdx], {
                     id: header,
                     header: () => (
                         <div style={{display: 'flex', flexDirection: 'column', gap: '2px'}}>
-                            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                                <span>{header}</span>
+                            <div style={{display: 'flex', alignItems: 'center', gap: '6px'}}>
+                                <span style={isNonRef ? {opacity: 0.65} : undefined}>{header}</span>
+                                {isNonRef && (
+                                    <Tag
+                                        size="xs"
+                                        color="gray"
+                                        title="Iterable field — cannot be referenced directly; use child fields or .# index"
+                                    >
+                                        not ref
+                                    </Tag>
+                                )}
                             </div>
                         </div>
                     ),
@@ -240,7 +257,10 @@ export const AbstractLogicalSourceApp: React.FC = () => {
                             return <span className="bk-cell-val bk-cell-null">null</span>;
                         }
                         return (
-                            <span className={getCellClass(cType)} title={`Type: ${cType}`}>
+                            <span
+                                className={getCellClass(cType)}
+                                title={`Type: ${cType}`}
+                            >
                                 {val}
                             </span>
                         );
@@ -256,7 +276,7 @@ export const AbstractLogicalSourceApp: React.FC = () => {
         });
 
         return cols;
-    }, [previewData, cellTypes]);
+    }, [previewData, cellTypes, hideCounters]);
 
     const tableData = useMemo(() => {
         return rows.map((row, idx) => ({
@@ -320,6 +340,26 @@ export const AbstractLogicalSourceApp: React.FC = () => {
                     )}
 
                     <div style={{marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                        {format === 'table' && (previewData?.table?.counterColumns?.length ?? 0) > 0 && (
+                            <label
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    fontSize: '12px',
+                                    cursor: 'pointer',
+                                    userSelect: 'none'
+                                }}
+                                title="Hide Logical View iteration counter columns (#, *.#)"
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={hideCounters}
+                                    onChange={(e) => setHideCounters(e.target.checked)}
+                                />
+                                <span>Hide Counters</span>
+                            </label>
+                        )}
                         <Button size="sm" variant="secondary" onClick={handleOpenInEditor}
                                 title="Open loaded preview in VS Code editor tab">
                             Open in VS Code Tab

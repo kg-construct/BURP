@@ -28,7 +28,7 @@ public class InlineEvaluateTest {
 
     private RmlDevServerImpl createServer() {
         MappingWorkspace workspace = new MappingWorkspace();
-        workspace.setInlineHintsEvaluationMode(InlineHintsEvaluationMode.INDEPENDENT_EVALUATION);
+        workspace.setInlineHintsEvaluationMode(InlineHintsEvaluationMode.INDEPENDENT);
         return new RmlDevServerImpl(workspace);
     }
 

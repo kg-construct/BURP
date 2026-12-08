@@ -14,6 +14,7 @@ export interface ExecutionGraphProps {
     selectedGraphId?: string;
     onSelectGraph?: (graphId: string) => void;
     defaultHullMode?: GraphHullMethod;
+    showIterationLayout?: boolean;
 }
 
 export interface GraphNode extends d3.SimulationNodeDatum {

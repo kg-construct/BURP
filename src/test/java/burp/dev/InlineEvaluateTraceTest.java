@@ -22,7 +22,7 @@ public class InlineEvaluateTraceTest {
 
     private RmlDevServerImpl createServer() {
         MappingWorkspace workspace = new MappingWorkspace();
-        workspace.setInlineHintsEvaluationMode(InlineHintsEvaluationMode.TRACE);
+        workspace.setInlineHintsEvaluationMode(InlineHintsEvaluationMode.COHERENT);
         return new RmlDevServerImpl(workspace);
     }
 

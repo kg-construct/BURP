@@ -3,9 +3,15 @@
   "displayName": "RML: RDF Mapping Language",
   "icon": "assets/rml-128.png",
   "description": "A RDF Mapping Language (RML) Development Server with the BURP RML Processor",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "serverVersion": "0.1.4",
   "publisher": "uliege-dre",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "RML Dev Server runs a local BURP Java language server and reads referenced data files, which requires a trusted workspace."
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/kg-construct/BURP"
@@ -242,15 +248,15 @@
         "rml.inlineHints.evaluationMode": {
           "type": "string",
           "enum": [
-            "trace",
-            "independentEvaluation"
+            "coherent",
+            "independent"
           ],
           "enumDescriptions": [
-            "Evaluate iterations that produce the first coherent joined result across mappings (trace-like).",
-            "Evaluate each node independently on the first iteration of its own TriplesMap."
+            "Coherent (Recommended): Keep inline previews synchronized across joined TriplesMaps by following join conditions from the active cursor.",
+            "Independent: Evaluate each TriplesMap on its own first iteration without synchronizing joins."
           ],
-          "default": "trace",
-          "description": "Evaluation mode for inline hints: 'trace' resolves coherent iterations across joined mappings; 'independentEvaluation' evaluates each node independently."
+          "default": "coherent",
+          "description": "Evaluation mode for inline hints: 'coherent' synchronizes iterations across joined TriplesMaps; 'independent' evaluates each TriplesMap independently on its first iteration."
         },
         "rml.inlineHints.joinIndexLimit": {
           "type": [

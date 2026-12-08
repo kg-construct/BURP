@@ -52,14 +52,31 @@ public class FunctionCodeLensTest {
         // Exactly one CodeLens should be created on the inline function execution (line 14, 0-based).
         // rml:datatype (line 21, 0-based) must NOT receive a CodeLens.
         assertThat(lenses)
-                .filteredOn(l -> l.getCommand() != null && l.getCommand().getTitle().startsWith("concat("))
+                .filteredOn(l -> l.getCommand() != null && l.getCommand().getTitle().contains("concat("))
                 .hasSize(1)
                 .allSatisfy(l -> {
                     String title = l.getCommand().getTitle();
                     assertThat(title)
-                            .isEqualTo("concat(input string = Name, other input string = Class)");
+                            .isEqualTo("⚠ concat(input string = Name, other input string = Class, delimiter = ?)");
                 })
                 .extracting(l -> l.getRange().getStart().getLine())
                 .containsExactly(14);
+    }
+
+    @Test
+    public void testFunctionCodeLensShowsMissingRequiredParameters() throws ExecutionException, InterruptedException {
+        RmlDevServerImpl server = new RmlDevServerImpl();
+        String mappingUri = "src/test/resources/burp/validate/missing-param.ttl";
+
+        List<? extends CodeLens> lenses = server.getTextDocumentService()
+                .codeLens(new CodeLensParams(new TextDocumentIdentifier(mappingUri)))
+                .get();
+
+        assertThat(lenses).isNotNull().isNotEmpty();
+        assertThat(lenses)
+                .filteredOn(l -> l.getCommand() != null && l.getCommand().getTitle().contains("substring("))
+                .hasSize(1)
+                .allSatisfy(l -> assertThat(l.getCommand().getTitle())
+                        .isEqualTo("⚠ substring(input value = \"test\", from = ?)"));
     }
 }

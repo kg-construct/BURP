@@ -21,9 +21,11 @@ export const ExecutionGraph: React.FC<ExecutionGraphProps> = ({
     graphOptions,
     selectedGraphId,
     onSelectGraph,
-    defaultHullMode = 'smoothHull'
+    defaultHullMode = 'smoothHull',
+    showIterationLayout = true
 }) => {
-    const [layoutMode, setLayoutMode] = useState<"list" | "organic">("list");
+    const [layoutMode, setLayoutMode] = useState<"list" | "organic">(showIterationLayout ? "list" : "organic");
+    const effectiveLayoutMode = showIterationLayout ? layoutMode : "organic";
     const hullMode: GraphHullMethod = defaultHullMode || 'smoothHull';
     const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>("");
@@ -81,7 +83,7 @@ export const ExecutionGraph: React.FC<ExecutionGraphProps> = ({
         links,
         subjectOrder,
         graphColorMap,
-        layoutMode,
+        layoutMode: effectiveLayoutMode,
         hullMode,
         prefixMap,
         activeMatchedNode,
@@ -92,8 +94,9 @@ export const ExecutionGraph: React.FC<ExecutionGraphProps> = ({
         <div className="bk-graph-view-wrapper">
             {/* Top Graph Controls Bar */}
             <GraphControlsBar
-                layoutMode={layoutMode}
+                layoutMode={effectiveLayoutMode}
                 setLayoutMode={setLayoutMode}
+                showIterationLayout={showIterationLayout}
                 targetOptions={targetOptions}
                 selectedTargetId={selectedTargetId}
                 onSelectTarget={onSelectTarget}
