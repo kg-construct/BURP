@@ -88,15 +88,17 @@ public class Main {
         RmlExecutionReport report = new RmlExecutionReport();
         List<String> mappingFiles = conf.getEffectiveMappingFiles();
         List<Path> mappingPaths = mappingFiles.stream().map(Path::of).toList();
-        boolean conforms;
+        boolean failed = false;
         try {
             RmlLoader loader = new RmlLoader(mappingPaths)
                     .withCurrentDirectory(currentWorkingDirectory)
                     .withReport(report);
             loader.loadMappingDocument();
-            conforms = report.getErrors().isEmpty();
         } catch (BurpException e) {
-            conforms = false;
+            failed = true;
+            if (!report.getErrors().contains(e.getError())) {
+                report.addLog(e.getError());
+            }
         }
 
         boolean useColors = conf.color != null ? conf.color : FileHighlight.hasColorSupport();
@@ -106,7 +108,11 @@ public class Main {
             RdfReportGenerator.generateRdfReport(report, conf.reportFile);
         }
 
-        return conforms ? 0 : 1;
+        return failed ? 1 : exitCode(report);
+    }
+
+    static int exitCode(RmlExecutionReport report) {
+        return report.getErrors().isEmpty() ? 0 : 1;
     }
 
     public static void reportConfigurationError(String message, String reportFilePath, Exception cause) {
@@ -255,7 +261,7 @@ public class Main {
             }
         }
 
-        return report.getErrors().isEmpty() ? 0 : 1;
+        return exitCode(report);
     }
 
     private static Lang getTargetLang(Resource targetSerialization, File resolvedPath) {

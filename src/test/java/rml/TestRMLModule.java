@@ -166,6 +166,7 @@ public abstract class TestRMLModule {
                 tempDir
         );
         System.out.println("Exit code: " + exit);
+        assertEquals(0, exit, "Expected exit code 0 for OK test " + testData.ID);
 
         for (String out : outputs) {
             String expectedOutputPathStr = originalCwd.resolve(out).toString();
@@ -253,8 +254,6 @@ public abstract class TestRMLModule {
                 }
             }
         }
-
-        System.out.println("Exit code: " + exit);
 
         Model report = RDFDataMgr.loadModel(reportPath);
         long countErrors = getCountErrors(report);
