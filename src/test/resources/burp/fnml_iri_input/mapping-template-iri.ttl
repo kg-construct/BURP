@@ -1,0 +1,25 @@
+# TODO: remove once kg-construct/rml-lv#119 (RMLLVTC0012a) is merged and rml-modules/rml-lv is updated
+@prefix rml: <http://w3id.org/rml/> .
+@prefix : <http://example.org/> .
+@prefix grel: <http://users.ugent.be/~bjdmeest/function/grel.ttl#> .
+
+:triplesMap a rml:TriplesMap ;
+  rml:logicalSource [
+    rml:source [ a rml:RelativePathSource ; rml:root rml:MappingDirectory ; rml:path "people.json" ] ;
+    rml:referenceFormulation rml:JSONPath ;
+    rml:iterator "$.people[*]"
+  ] ;
+  rml:subjectMap [ rml:template "http://example.org/person/{$.name}" ] ;
+  rml:predicateObjectMap [
+    rml:predicate :upper ;
+    rml:objectMap [
+      rml:functionExecution [
+        rml:function grel:toUpperCase ;
+        rml:input [
+          rml:parameter grel:valueParam ;
+          rml:inputValueMap [ rml:template "http://example.org/{$.name}" ; rml:termType rml:IRI ]
+        ]
+      ] ;
+      rml:return grel:stringOut
+    ]
+  ] .
