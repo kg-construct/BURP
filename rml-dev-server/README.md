@@ -75,18 +75,13 @@ All other settings can be browsed and configured directly in the VS Code Setting
 
 ## Telemetry
 
-This extension collects anonymous usage telemetry (via [PostHog](https://posthog.com/), EU-hosted at `eu.i.posthog.com`)
-to help improve stability, performance, and features, and to support academic research at the University of Liège.
+This extension collects pseudonymized usage telemetry data, which are recorded by the Montefiore Institute of the University of Liège through the intermediary of PostHog (EU-hosted at eu.i.posthog.com) for the purposes of scientific research, and within that framework, for the purpose of improving stability, performance, and features of the extension. This data will be retained one year. This data will be processed on the basis of the public interest (GDPR, Art. 6.1.e). This data will not be passed on to further third parties and will not be anonymized. 
 
-**What is collected**: Extension activation, feature/command usage (e.g., running mappings, opening views, hovering
-hints/diagnostics), execution duration and triple/trace count magnitudes, and sanitized error reports. Your mapping
-files, data sources, and generated RDF contents are **not** collected. See
-[`telemetry.json`](https://github.com/kg-construct/BURP/blob/main/rml-dev-server/telemetry.json) for the full event
-schema.
+**What is collected**: machine ID, extension activation, feature/command usage (e.g., running mappings, opening views, hovering hints/diagnostics), execution duration and triple/trace count magnitudes. Your mapping files, data sources, and generated RDF contents are **not** collected. 
 
-**How to opt out**: By default (`rml.telemetry.enabled`: `"unspecified"`), the extension follows VS Code's global
-  `telemetry.telemetryLevel` setting. You can also explicitly enable or disable telemetry for this extension at any time
-  using the `rml.telemetry.enabled` setting (`"enabled"` or `"disabled"`).
+**How to opt out**: By default (`rml.telemetry.enabled`: `"unspecified"`), the extension follows VS Code's global `telemetry.telemetryLevel` setting. You can also explicitly enable or disable telemetry for this extension at any time using the `rml.telemetry.enabled` setting (`"enabled"` or `"disabled"`).
+
+In accordance with the provisions of the General Data Protection Regulation (EU 2016/679) and the law of July, 30th 2018 on the protection of individuals with regard to the processing of personal data, you may exercise your rights relating to this personal data (right of access, rectification, deletion, limitation, opposition, data portability and withdrawal of consent if applicable) by contacting the Montefiore Institute (C.Debruyne@uliege.be - Bât. B28 Représentation et ingénierie des données, Quartier Polytech 1, Allée de la Découverte 10, 4000 Liège, Belgium) or, failing that, the ULiège Data Protection Officer (dpo@uliege.be - Monsieur le Délégué à la Protection des Données, B9 Cellule "GDPR", Quartier Village 3, Boulevard de Colonster 2, 4000 Liège, Belgium). You also have the right to file a complaint with the Data Protection Authority (https://www.dataprotectionauthority.be, contact@apd-gba.be).
 
 ## Development
 

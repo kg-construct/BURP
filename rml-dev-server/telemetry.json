@@ -124,15 +124,5 @@
     "properties": {
       "clear_cache": { "description": "Whether cache was cleared prior to re-running." }
     }
-  },
-  "$exception": {
-    "description": "Captures unhandled exceptions or error reports with sanitized messages and stack traces.",
-    "properties": {
-      "$exception_message": { "description": "Sanitized error message (redacts URIs, local paths, emails, and quoted literals)." },
-      "$exception_type": { "description": "Error class/type." },
-      "$exception_stack_trace_raw": { "description": "Sanitized stack trace (up to 20 frames with directory prefixes stripped)." },
-      "source": { "description": "Subsystem where the error occurred." },
-      "handled": { "description": "Whether the error was caught and handled." }
-    }
   }
 }

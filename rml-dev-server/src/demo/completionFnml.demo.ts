@@ -45,7 +45,7 @@ describe('Demo: FNML Parameter Completion', function () {
 
             recorder.mark('Accept grel:valueParam');
             await activeInput.sendKeys(Key.ENTER);
-            await driver.sleep(1600);
+            await driver.sleep(2500);
         } finally {
             const output = await recorder.stop();
             console.log('Demo recorded:', output);
