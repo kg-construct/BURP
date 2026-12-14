@@ -26,13 +26,7 @@ import java.util.Map;
 public class GrelFunctions {
 
     private static String getValueString(Map<String, Object> parameters, String name) {
-        Object val = parameters.get(name);
-        if (val instanceof LiteralTerm) {
-            return ((LiteralTerm) val).value();
-        } else if (val != null) {
-            return val.toString();
-        }
-        return null;
+        return BurpFunctions.asString(parameters.get(name));
     }
 
     private static String hashWithAlgorithm(String value, String algorithm) {

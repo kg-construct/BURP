@@ -23,13 +23,7 @@ public class IdlabFunctions {
     }
 
     public static String toValueString(Object obj) {
-        if (obj instanceof LiteralTerm literalTerm) {
-            return literalTerm.value();
-        }
-        if (obj == null) {
-            return null;
-        }
-        return obj.toString();
+        return BurpFunctions.asString(obj);
     }
 
     private static Map<String, Object> createReturnMap(String key, Object value) {

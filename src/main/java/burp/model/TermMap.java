@@ -420,7 +420,12 @@ public abstract class TermMap extends ExpressionMap implements TermGenerator {
             return Collections.emptyList();
         }
 
-        String lexicalValue = (value instanceof LiteralTerm lt) ? lt.value() : value.toString();
+        String lexicalValue = switch (value) {
+            case LiteralTerm lt -> lt.value();
+            case IRITerm iri -> iri.uri();
+            case BlankNodeTerm bn -> bn.id();
+            default -> value.toString();
+        };
 
         if (languages != null && !languages.isEmpty()) {
             return languages.stream()

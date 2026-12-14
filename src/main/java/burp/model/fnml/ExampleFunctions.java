@@ -29,7 +29,7 @@ public class ExampleFunctions {
 
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
-            String s = parameters.get("http://example.com/functions/stringParameter").toString();
+            String s = BurpFunctions.asString(parameters.get("http://example.com/functions/stringParameter"));
             String out = "https://schema.org/" + s;
             return List.of(new Return(out, Map.of("http://example.com/functions/stringOutput", out)));
         }
@@ -44,7 +44,7 @@ public class ExampleFunctions {
         @Override
         public List<Return> apply(Map<String, Object> parameters, Origin origin, EvaluationContext context) {
             try {
-                String s = parameters.get("http://example.com/functions/stringParameter").toString();
+                String s = BurpFunctions.asString(parameters.get("http://example.com/functions/stringParameter"));
                 URI uri = new URI(s);
 
                 String protocol = uri.getScheme();
