@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import originalPostHog from 'posthog-js';
 import {RmlDevClient} from '../client';
 import {RmlEvalInlayHintsProvider} from '../evalInlayHintsProvider';
-import {TelemetryService, sanitizeStackTrace, sanitizeTelemetryText, telemetry} from '../telemetry';
+import {TelemetryService, telemetry} from '../telemetry';
 
 suite('TelemetryService & Study Pseudo Tests', () => {
     let originalInit: typeof originalPostHog.init;
@@ -209,76 +209,6 @@ suite('TelemetryService & Study Pseudo Tests', () => {
 
         assert.strictEqual(captureCalls.length, 1);
         assert.strictEqual(captureCalls[0].properties?.$app_version, 'unknown');
-    });
-
-    test('captureException redacts URIs, paths, emails, and quoted literals while preserving stack basenames and line:col', async () => {
-        const config = vscode.workspace.getConfiguration('rml');
-        await config.update('telemetry.enabled', 'enabled', vscode.ConfigurationTarget.Global);
-
-        const service = new TelemetryService();
-        service.initialize(createMockContext('0.0.4'));
-
-        const err = new Error(
-            'Failed reading "Alice Secret Value" at /home/alice/work/mapping.ttl, C:\\Users\\alice\\data.csv, file:///Users/alice/test.ttl, https://secret.internal/api?k=1, jdbc:postgresql://db.local:5432/prod for alice@example.com'
-        );
-        err.name = 'MappingLoadError';
-        const stackLines = [
-            'MappingLoadError: Failed on /home/alice/secret.ttl for "Private Token"',
-            '    at RmlClient.load (/home/alice/Documents/Dev/BURP/rml-dev-server/out/client.js:128:19)',
-            '    at async runMapping (C:\\Users\\alice\\AppData\\extension.js:44:7)',
-            '    at file:///Users/alice/ext/out/commands.js:90:12',
-            '    at /var/folders/tmp/runner.js:12:3'
-        ];
-        for (let i = 0; i < 25; i++) {
-            stackLines.push(`    at frame${i} (/home/alice/src/file${i}.ts:${i + 1}:5)`);
-        }
-        err.stack = stackLines.join('\n');
-
-        service.captureException(err, 'Loading /workspace/my-project/mapping.rml for "Customer Corp"');
-
-        assert.strictEqual(captureCalls.length, 1);
-        const props = captureCalls[0].properties!;
-        assert.strictEqual(captureCalls[0].event, '$exception');
-        assert.strictEqual(props.$exception_type, 'MappingLoadError');
-
-        const msg = props.$exception_message as string;
-        assert.ok(msg.length <= 256, `Expected sanitized message length <= 256, got ${msg.length}`);
-        assert.ok(!msg.includes('alice'), `Leaked username in message: ${msg}`);
-        assert.ok(!msg.includes('Alice Secret Value'), `Leaked quoted literal in message: ${msg}`);
-        assert.ok(!msg.includes('secret.internal'), `Leaked URL in message: ${msg}`);
-        assert.ok(!msg.includes('db.local'), `Leaked JDBC URI in message: ${msg}`);
-
-        const directSanitized = sanitizeTelemetryText(
-            'Uri file:///home/alice/a.ttl https://a.b/c jdbc:sqlite:/tmp/db Email bob@example.org Paths /Users/bob/x.ttl /workspace/proj/y.ttl C:\\Users\\bob\\z.ttl Quotes "long secret" \'abcd\' \'ok\''
-        );
-        assert.ok(directSanitized.includes('<redacted-uri>'));
-        assert.ok(directSanitized.includes('<redacted-email>'));
-        assert.ok(directSanitized.includes('<redacted-path>'));
-        assert.ok(directSanitized.includes('"<redacted>"'));
-        assert.ok(directSanitized.includes("'ok'"), `Expected short quote to be preserved: ${directSanitized}`);
-        assert.ok(!directSanitized.includes('bob'));
-        assert.ok(!directSanitized.includes('long secret'));
-        assert.ok(!directSanitized.includes('abcd'));
-
-        const overlong = sanitizeTelemetryText('a'.repeat(300));
-        assert.ok(overlong.length <= 256, `Expected truncated length <= 256, got ${overlong.length}`);
-
-        const stack = props.$exception_stack_trace_raw as string;
-        const resultLines = stack.split('\n');
-        assert.strictEqual(resultLines.length, 20);
-        assert.ok(!stack.includes('alice'), `Leaked username in stack: ${stack}`);
-        assert.ok(!stack.includes('Private Token'), `Leaked quoted token in stack: ${stack}`);
-        assert.ok(resultLines[1].includes('RmlClient.load (client.js:128:19)'), `Unexpected frame 1: ${resultLines[1]}`);
-        assert.ok(resultLines[2].includes('async runMapping (extension.js:44:7)'), `Unexpected frame 2: ${resultLines[2]}`);
-        assert.ok(resultLines[3].includes('commands.js:90:12'), `Unexpected frame 3: ${resultLines[3]}`);
-        assert.ok(resultLines[4].includes('runner.js:12:3'), `Unexpected frame 4: ${resultLines[4]}`);
-
-        const sanitizedContext = props.context as string;
-        assert.ok(!sanitizedContext.includes('my-project'));
-        assert.ok(!sanitizedContext.includes('Customer Corp'));
-        assert.ok(sanitizedContext.includes('<redacted-path>'));
-        assert.ok(sanitizedContext.includes('"<redacted>"'));
-        assert.strictEqual(sanitizeStackTrace(undefined), undefined);
     });
 
     test('RmlEvalInlayHintsProvider.resolveInlayHint captures inline_evaluate_hover with hint_kind and without hint_label', async () => {

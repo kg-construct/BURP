@@ -5,98 +5,6 @@ import {getConfiguration} from './config';
 
 export type {EventName, EventProperties};
 
-const MAX_TELEMETRY_TEXT_LENGTH = 256;
-const MAX_STACK_LINES = 20;
-
-const URI_RE = /(?:file:\/+|https?:\/\/|jdbc:)[^\s'"()<>[\]]+/gi;
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const KNOWN_UNIX_PATH_RE = /(?<![A-Za-z0-9._-])\/(?:home|Users|root|tmp|var|etc|mnt|opt|srv|Volumes)\/[^\s:'"(),<>[\]]+/g;
-const GENERAL_UNIX_PATH_RE = /(?<![A-Za-z0-9._-])\/[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+/g;
-const WINDOWS_PATH_RE = /(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^\s:'"(),<>[\]]+/g;
-const QUOTED_LITERAL_RE = /"([^"\n]{4,})"|(?<![A-Za-z0-9])'([^'\n]{4,})'(?![A-Za-z0-9])/g;
-
-function truncateTelemetryText(text: string): string {
-    if (text.length <= MAX_TELEMETRY_TEXT_LENGTH) {
-        return text;
-    }
-    return text.slice(0, MAX_TELEMETRY_TEXT_LENGTH - 3) + '...';
-}
-
-export function sanitizeTelemetryText(text: string): string {
-    const sanitized = text
-        .replace(URI_RE, '<redacted-uri>')
-        .replace(EMAIL_RE, '<redacted-email>')
-        .replace(KNOWN_UNIX_PATH_RE, '<redacted-path>')
-        .replace(GENERAL_UNIX_PATH_RE, '<redacted-path>')
-        .replace(WINDOWS_PATH_RE, '<redacted-path>')
-        .replace(QUOTED_LITERAL_RE, (match, doubleQuoted?: string, singleQuoted?: string) => {
-            const inner = doubleQuoted ?? singleQuoted ?? '';
-            if (/^<redacted(?:-[a-z]+)?>$/.test(inner)) {
-                return match;
-            }
-            return '"<redacted>"';
-        });
-
-    return truncateTelemetryText(sanitized);
-}
-
-function stripDirectoryPrefix(location: string): string {
-    const locMatch = /^(?<filePath>.+?)(?<lineCol>:\d+(?::\d+)?)?$/.exec(location);
-    if (!locMatch?.groups) {
-        return sanitizeTelemetryText(location);
-    }
-
-    const {filePath, lineCol = ''} = locMatch.groups;
-    const lastSep = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
-    if (lastSep === -1) {
-        return `${filePath}${lineCol}`;
-    }
-
-    const basename = filePath.slice(lastSep + 1);
-    if (!basename) {
-        return sanitizeTelemetryText(location);
-    }
-
-    return `${basename}${lineCol}`;
-}
-
-function sanitizeStackFrame(line: string): string {
-    const parenFrameMatch = /^(?<prefix>\s*at\s+.*?)\s+\((?<loc>[^()]+)\)\s*$/.exec(line);
-    if (parenFrameMatch?.groups) {
-        const {prefix, loc} = parenFrameMatch.groups;
-        return sanitizeTelemetryText(`${prefix} (${stripDirectoryPrefix(loc)})`);
-    }
-
-    if (!line.includes('(')) {
-        const bareFrameMatch = /^(?<prefix>\s*at\s+(?:async\s+)?)(?<loc>.+?)\s*$/.exec(line);
-        if (bareFrameMatch?.groups) {
-            const {prefix, loc} = bareFrameMatch.groups;
-            return sanitizeTelemetryText(`${prefix}${stripDirectoryPrefix(loc)}`);
-        }
-    }
-
-    return sanitizeTelemetryText(line);
-}
-
-export function sanitizeStackTrace(stack?: string): string | undefined {
-    if (!stack) {
-        return undefined;
-    }
-
-    const lines = stack.split(/\r?\n/).slice(0, MAX_STACK_LINES);
-    return lines
-        .map((line, index) => {
-            if (index === 0) {
-                return sanitizeTelemetryText(line);
-            }
-            if (/^\s*at\s+/.test(line)) {
-                return sanitizeStackFrame(line);
-            }
-            return sanitizeTelemetryText(line);
-        })
-        .join('\n');
-}
-
 export function roundToMagnitude(count: number): number {
     if (count <= 0) {
         return 0;
@@ -267,22 +175,6 @@ export class TelemetryService {
         } catch {
             // Fire-and-forget: ignore any identify errors in non-browser environment
         }
-    }
-
-    public captureException(error: Error | unknown, context?: string): void {
-        if (!this.isTelemetryEnabled()) {
-            return;
-        }
-
-        const errObj = error instanceof Error ? error : new Error(String(error));
-        this.capture('$exception' as any, {
-            $exception_message: sanitizeTelemetryText(errObj.message),
-            $exception_type: errObj.name || 'Error',
-            $exception_stack_trace_raw: sanitizeStackTrace(errObj.stack),
-            source: 'rml-dev-server',
-            handled: true,
-            context: context ? sanitizeTelemetryText(context) : undefined
-        });
     }
 }
 
