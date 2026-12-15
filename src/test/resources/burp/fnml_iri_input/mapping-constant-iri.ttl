@@ -1,0 +1,24 @@
+@prefix rml: <http://w3id.org/rml/> .
+@prefix : <http://example.org/> .
+@prefix grel: <http://users.ugent.be/~bjdmeest/function/grel.ttl#> .
+
+:triplesMap a rml:TriplesMap ;
+  rml:logicalSource [
+    rml:source [ a rml:RelativePathSource ; rml:root rml:MappingDirectory ; rml:path "people.json" ] ;
+    rml:referenceFormulation rml:JSONPath ;
+    rml:iterator "$.people[0]"
+  ] ;
+  rml:subjectMap [ rml:template "http://example.org/person/{$.name}" ] ;
+  rml:predicateObjectMap [
+    rml:predicate :upper ;
+    rml:objectMap [
+      rml:functionExecution [
+        rml:function grel:toUpperCase ;
+        rml:input [
+          rml:parameter grel:valueParam ;
+          rml:inputValue <http://example.org/alice>
+        ]
+      ] ;
+      rml:return grel:stringOut
+    ]
+  ] .

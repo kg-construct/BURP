@@ -1,0 +1,46 @@
+# TODO: remove once kg-construct/rml-lv#119 (RMLLVTC0012a) is merged and rml-modules/rml-lv is updated
+@prefix rml: <http://w3id.org/rml/> .
+@prefix : <http://example.org/> .
+@prefix grel: <http://users.ugent.be/~bjdmeest/function/grel.ttl#> .
+
+:jsonSource a rml:LogicalSource ;
+  rml:source [
+    a rml:RelativePathSource , rml:Source ;
+    rml:root rml:MappingDirectory ;
+    rml:path "people.json" ;
+  ] ;
+  rml:referenceFormulation rml:JSONPath ;
+  rml:iterator "$.people[*]" .
+
+:jsonView a rml:LogicalView ;
+  rml:viewOn :jsonSource ;
+  rml:field [
+    a rml:ExpressionField ;
+    rml:fieldName "name" ;
+    rml:reference "$.name" ;
+  ] ;
+  rml:field [
+    a rml:ExpressionField ;
+    rml:fieldName "upperIri" ;
+    rml:functionExecution [
+      rml:function grel:toUpperCase ;
+      rml:input [
+        rml:parameter grel:valueParam ;
+        rml:inputValueMap [ rml:template "{$.name}" ; rml:termType rml:IRI ] ;
+      ] ;
+    ] ;
+    rml:return grel:stringOut ;
+  ] .
+
+:triplesMapPerson a rml:TriplesMap ;
+  rml:baseIRI <http://example.com/triplesmap/> ;
+  rml:logicalSource :jsonView ;
+  rml:subjectMap [
+    rml:template "http://example.org/person/{name}" ;
+  ] ;
+  rml:predicateObjectMap [
+    rml:predicate :hasName ;
+    rml:objectMap [
+      rml:reference "upperIri" ;
+    ] ;
+  ] .
