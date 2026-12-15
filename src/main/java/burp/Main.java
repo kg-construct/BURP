@@ -79,7 +79,8 @@ public class Main {
                 conf.reportFile,
                 conf.baseIRI,
                 currentWorkingDirectory,
-                conf.color
+                conf.color,
+                conf.verbose
         );
     }
 
@@ -87,25 +88,31 @@ public class Main {
         RmlExecutionReport report = new RmlExecutionReport();
         List<String> mappingFiles = conf.getEffectiveMappingFiles();
         List<Path> mappingPaths = mappingFiles.stream().map(Path::of).toList();
-        boolean conforms;
+        boolean failed = false;
         try {
             RmlLoader loader = new RmlLoader(mappingPaths)
                     .withCurrentDirectory(currentWorkingDirectory)
                     .withReport(report);
             loader.loadMappingDocument();
-            conforms = report.getErrors().isEmpty();
         } catch (BurpException e) {
-            conforms = false;
+            failed = true;
+            if (!report.getErrors().contains(e.getError())) {
+                report.addLog(e.getError());
+            }
         }
 
         boolean useColors = conf.color != null ? conf.color : FileHighlight.hasColorSupport();
-        System.out.print(PlainTextReportGenerator.generateTextReport(report, useColors));
+        System.out.print(PlainTextReportGenerator.generateTextReport(report, useColors, conf.verbose));
 
         if (conf.reportFile != null && !conf.reportFile.isBlank()) {
             RdfReportGenerator.generateRdfReport(report, conf.reportFile);
         }
 
-        return conforms ? 0 : 1;
+        return failed ? 1 : exitCode(report);
+    }
+
+    static int exitCode(RmlExecutionReport report) {
+        return report.getErrors().isEmpty() ? 0 : 1;
     }
 
     public static void reportConfigurationError(String message, String reportFilePath, Exception cause) {
@@ -127,7 +134,7 @@ public class Main {
             String baseIRI,
             Path currentWorkingDirectory
     ) {
-        return doMain(List.of(mappingFilePath), outputFilePath, outputFormat, reportFilePath, baseIRI, currentWorkingDirectory, null);
+        return doMain(List.of(mappingFilePath), outputFilePath, outputFormat, reportFilePath, baseIRI, currentWorkingDirectory, null, false);
     }
 
     public static int doMain(
@@ -139,7 +146,7 @@ public class Main {
             Path currentWorkingDirectory,
             @org.jspecify.annotations.Nullable Boolean color
     ) {
-        return doMain(List.of(mappingFilePath), outputFilePath, outputFormat, reportFilePath, baseIRI, currentWorkingDirectory, color);
+        return doMain(List.of(mappingFilePath), outputFilePath, outputFormat, reportFilePath, baseIRI, currentWorkingDirectory, color, false);
     }
 
     public static int doMain(
@@ -149,10 +156,12 @@ public class Main {
             String reportFilePath,
             String baseIRI,
             Path currentWorkingDirectory,
-            @org.jspecify.annotations.Nullable Boolean color
+            @org.jspecify.annotations.Nullable Boolean color,
+            boolean verbose
     ) {
         RmlExecutionReport report = new RmlExecutionReport();
         List<Path> mappingFiles = mappingFilePaths.stream().map(Path::of).toList();
+        boolean wroteToStdout = false;
 
         try {
             RmlLoader loader = new RmlLoader(mappingFiles)
@@ -200,6 +209,7 @@ public class Main {
                     }
                 } else {
                     writeStatements(System.out, defaultStatements, lang, StandardCharsets.UTF_8, report);
+                    wroteToStdout = true;
                 }
             }
 
@@ -241,14 +251,17 @@ public class Main {
         } catch (Exception e) {
             report.addLog(Errors.UnexpectedError(e));
         } finally {
+            if (wroteToStdout) {
+                System.out.print(System.lineSeparator() + System.lineSeparator());
+            }
             boolean useColors = color != null ? color : FileHighlight.hasColorSupport();
-            System.out.print(PlainTextReportGenerator.generateTextReport(report, useColors));
+            System.out.print(PlainTextReportGenerator.generateTextReport(report, useColors, verbose));
             if (reportFilePath != null && !reportFilePath.isBlank()) {
                 RdfReportGenerator.generateRdfReport(report, reportFilePath);
             }
         }
 
-        return report.getErrors().isEmpty() ? 0 : 1;
+        return exitCode(report);
     }
 
     private static Lang getTargetLang(Resource targetSerialization, File resolvedPath) {
