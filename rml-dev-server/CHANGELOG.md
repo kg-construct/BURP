@@ -2,6 +2,30 @@
 
 All notable changes to the **RML Dev Server** (`uliege-dre.rml`) VS Code extension are documented in this file.
 
+## [0.0.5] - 2026-12-15
+
+### Added
+
+- **Logical View preview improvements**: Added a toggle for iteration/field counters, ordered columns with adjacent
+  counters, and added non-referenceable badges for `<it>` and counter columns.
+- **FnML CodeLens**: Display missing required function parameters directly in function CodeLenses.
+
+### Changed
+
+- Renamed `rml.inlineHints.evaluationMode` values to `coherent` / `independent` (with backward compatibility for
+  previous values).
+- Renamed the RDF Graph layout toggle to **Iteration | Organic** and restricted the standalone RDF Visualizer to the
+  organic layout.
+- Declared `untrustedWorkspaces: false` in extension capabilities.
+- Updated GDPR telemetry notice, gated PostHog initialization on opt-in, removed exception capture, and eliminated
+  user-data leaks.
+- Bundled BURP `0.1.4`.
+
+### Fixed
+
+- Stopped suggesting deprecated `fno:predicate` IRIs in FnML parameter completion.
+- Resolved npm audit and Dependabot security advisories (including upgrading `tar` to `^8.1.0`).
+
 ## [0.0.4] - 2026-11-28
 
 ### Added

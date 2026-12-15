@@ -80,7 +80,16 @@ jobs:
           npm ci
           npm run package -- $PRE_RELEASE_FLAG
       - name: JReleaser Release
-        run: mvn jreleaser:full-release -B -Pdeploy
+        run: |
+          RELEASE_TAG="${{ github.ref_name }}"
+          if [[ "$RELEASE_TAG" != *"-"* ]]; then
+            PREV_STABLE_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${RELEASE_TAG}$" | head -n 1 || true)
+            if [[ -n "$PREV_STABLE_TAG" ]]; then
+              export JRELEASER_PREVIOUS_TAG_NAME="$PREV_STABLE_TAG"
+              echo "Using previous stable tag for changelog: $JRELEASER_PREVIOUS_TAG_NAME"
+            fi
+          fi
+          mvn jreleaser:full-release -B -Pdeploy
         env:
           TAG_NAME: ${{ github.ref }}
           JRELEASER_PROJECT_VERSION: ${{ github.ref }}
