@@ -49,10 +49,14 @@ Extensible architecture: custom sources, reference formulations, and functions c
 
 ## Using the BURP CLI
 
-Run using [JBang](https://www.jbang.dev/download/):
-
+Run directly from Maven Central using [JBang](https://www.jbang.dev/download/):
 ```bash
-jbang burp@kg-construct -m <mappingFile> [-o <outputFile>] [-b <baseIRI>]
+jbang io.github.kg-construct:burp:0.1.4 -m <mappingFile> [-o <outputFile>] [-b <baseIRI>]
+```
+Or install it once as a `burp` command:
+```bash
+jbang app install --name burp io.github.kg-construct:burp:0.1.4
+burp -m <mappingFile> [-o <outputFile>] [-b <baseIRI>]
 ```
 
 Download the fat JAR from [GitHub Releases](https://github.com/kg-construct/BURP/releases), and run with Java 21+:
